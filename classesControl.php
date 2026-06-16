@@ -1,0 +1,55 @@
+<?php
+require_once ("utils.php");
+class ClassesControl{
+private $entidades;
+    function __construct($e) {
+        if (!is_dir("control")) {
+            mkdir("control", 0777, true);
+        }
+        $this->entidades = $e;
+        $this->criaClasses();
+    }
+    function criaClasses() {
+            $util = new Utils();
+            $listaEntidades = array_keys($this->entidades);
+            foreach ($listaEntidades as $entidade) {
+                $listaAtributos = $this->entidades[$entidade];
+                $instancia = "";
+                foreach ($listaAtributos as $key => $atributo) {
+                    if(!$atributo["primary"]){
+                        $instancia = "\$this->obj->set" . ucfirst($key) . "(\$POST[\"$key\]);\n\t";
+                    }
+                }
+                $nomeClasse = ucfirst($entidade);
+                $conteudo = <<<CLASS
+                <?php
+
+                require_once('../model/$entidade.php');
+                class $nomeClasse {
+                    private \$obj;
+                    private \$dao;
+                    private \$acao;
+                    public function __construct(){
+                        \$this->obj = new {$nomeClasse}();
+                        \$this->acao = \$_REQUEST["acao"];
+                        \$this->executaAcao();
+                    }
+
+                    public function executaAcao(){
+                        \$this->prepararObjeto();
+
+                    }
+
+                    public function prepararObjeto(){
+                        $instancia
+                    }
+                }
+
+                new {$nomeClasse}Control;
+                ?>
+                CLASS;
+                file_put_contents("control/" . $entidade . "Control.php", $conteudo);
+        }
+    }
+}
+?>
